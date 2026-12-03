@@ -5,7 +5,26 @@
 {% block content %}
 <div class="container mt-4">
   <h1 class="mb-3">Manager Dashboard</h1>
-
+<div>
+    <div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <h2 class="h5 card-title">Completed tasks</h2>
+        <p class="display-1 mb-0">{{ finished_count }} / {{ created_count }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <h2 class="h5 card-title">Overdue tasks</h2>
+        <p class="display-1 mb-0">{{ overdue_count }} / {{ created_count }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
   <p>
     <a class="btn btn-primary" href="{% url 'tasks:task_create' %}">Create task</a>
     <a class="btn btn-outline-secondary" href="{% url 'tasks:category_list' %}">Categories</a>

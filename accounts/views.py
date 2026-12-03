@@ -12,10 +12,10 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordResetForm
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
-
 from .forms import ProfileForm, ManagerApplicationForm, ReminderSettingsForm
 from .forms import NotificationEmailForm
 from .models import ManagerApplication, UserProfile
+from django.utils import timezone
 
 @login_required
 def dashboard(request):
@@ -27,7 +27,25 @@ def dashboard(request):
         raise PermissionDenied("An approved account is required.")
     role = profile.role
     if role == 'manager':
-        return render(request,'accounts/manager_dash.html', context={'role':role})
+        manager_tasks = list(
+            Task.objects.filter(created_by=request.user, is_archived=False).prefetch_related("assignments")
+        )
+        created_count = len(manager_tasks)
+        finished_count = sum(task.is_finished for task in manager_tasks)
+        overdue_count = sum(
+            not task.is_archived and task.is_overdue
+            for task in manager_tasks
+        )
+
+        return render(
+            request,
+            "accounts/manager_dash.html",
+            {
+                "created_count": created_count,
+                "finished_count": finished_count,
+                "overdue_count": overdue_count,
+            },
+        )
     elif role == 'employee':
         tasks = (
             Task.objects.filter(is_archived=False, completed_at__isnull=True)
