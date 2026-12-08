@@ -11,6 +11,8 @@ from accounts.models import UserProfile
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views import generic
 from django.utils import timezone
+from .forms import TaskMessageForm
+from .models import TaskMessage
 
 
 from .forms import TaskForm
@@ -234,24 +236,51 @@ class TaskDetailView(LoginRequiredMixin, generic.DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["assignments"] = self.object.assignments.all()
-        context["done_assignments"] = self.object.assignments.filter(
-            completed_at__isnull=False
-        ).select_related("assignee")
-        task = context["task"]
+
+        task = self.object
         user = self.request.user
         profile = user.profile
+
+        context["assignments"] = task.assignments.all()
+        context["done_assignments"] = task.assignments.filter(
+            completed_at__isnull=False
+        ).select_related("assignee")
+
         already_accepted = task.assignments.filter(assignee=user).exists()
-        context["is_owner"] = (
-            profile.role == UserProfile.Role.MANAGER and task.created_by_id == user.id
+        is_owner = (
+                profile.is_approved
+                and profile.role == UserProfile.Role.MANAGER
+                and task.created_by_id == user.id
         )
+        is_assigned_employee = (
+                profile.is_approved
+                and profile.role == UserProfile.Role.EMPLOYEE
+                and already_accepted
+        )
+
+        context["is_owner"] = is_owner
         context["can_accept"] = (
-            profile.role == UserProfile.Role.EMPLOYEE
-            and not task.is_archived
-            and not task.is_finished
-            and not task.is_full
-            and not already_accepted
+                profile.role == UserProfile.Role.EMPLOYEE
+                and not task.is_archived
+                and not task.is_finished
+                and not task.is_full
+                and not already_accepted
         )
+
+        can_view_board = is_owner or is_assigned_employee
+        context["can_view_message_board"] = can_view_board
+        context["can_post_message"] = (
+                is_assigned_employee
+                and not task.is_archived
+                and not task.is_finished
+        )
+        context["task_messages"] = (
+            TaskMessage.objects.filter(task=task).select_related("author")
+            if can_view_board
+            else TaskMessage.objects.none()
+        )
+        context["message_form"] = TaskMessageForm()
+
         return context
 
 
@@ -295,3 +324,35 @@ def remove_self(request, task_id):
     assignment.delete()
     messages.success(request, "You have removed yourself from the task.")
     return redirect("tasks:my_accepted_tasks")
+
+@login_required
+@require_POST
+def task_message_create(request, task_id):
+    task = get_object_or_404(Task, pk=task_id)
+
+    try:
+        profile = request.user.profile
+    except UserProfile.DoesNotExist:
+        raise PermissionDenied("An approved employee account is required.")
+
+    is_assigned_employee = (
+        profile.is_approved
+        and profile.role == UserProfile.Role.EMPLOYEE
+        and TaskAssignment.objects.filter(task=task, assignee=request.user).exists()
+    )
+    if not is_assigned_employee or task.is_archived or task.is_finished:
+        messages.error(request, "You cannot post on this task.")
+        return redirect("tasks:task_detail", pk=task.pk)
+
+    form = TaskMessageForm(request.POST)
+    if form.is_valid():
+        message = form.save(commit=False)
+        message.task = task
+        message.author = request.user
+        message.save()
+        messages.success(request, "Message posted.")
+    else:
+        for error in form.errors.get("body", []):
+            messages.error(request, error)
+
+    return redirect("tasks:task_detail", pk=task.pk)

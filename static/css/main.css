@@ -457,3 +457,38 @@
     overflow-wrap: anywhere;
     text-align: left;
 }
+
+.task-message-list {
+    max-height: 320px;
+    overflow-y: auto;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    background: #fff;
+    padding: 12px 16px;
+}
+
+.task-message {
+    padding: 10px 0;
+    border-bottom: 1px solid #e9ecef;
+    overflow-wrap: anywhere;
+}
+
+.task-message:last-child {
+    border-bottom: none;
+}
+
+.task-message-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.page form.message-form {
+    max-width: none;
+    margin: 16px 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+}

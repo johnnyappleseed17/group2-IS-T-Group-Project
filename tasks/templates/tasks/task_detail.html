@@ -68,6 +68,39 @@
         <a href="{% url 'tasks:task_archive' task.pk %}">Archive</a>
     {% endif %}
 </p>
+{% if can_view_message_board %}
+<section aria-labelledby="task-messages-heading">
+    <h2 id="task-messages-heading">Team messages</h2>
+
+    <div class="task-message-list" role="region"
+         aria-label="Task messages" tabindex="0">
+        {% for message in task_messages %}
+            <article class="task-message">
+                <p class="task-message-meta">
+                    <strong>{{ message.author.get_username }}</strong>
+                    <time datetime="{{ message.created_at|date:'c' }}">
+                        {{ message.created_at|date:"M j, Y, g:i a" }}
+                    </time>
+                </p>
+                <p>{{ message.body|linebreaksbr }}</p>
+            </article>
+        {% empty %}
+            <p>No messages yet.</p>
+        {% endfor %}
+    </div>
+
+    {% if can_post_message %}
+        <form class="message-form" method="post"
+              action="{% url 'tasks:task_message_create' task.pk %}">
+            {% csrf_token %}
+            <label for="{{ message_form.body.id_for_label }}">Leave a message</label>
+            {{ message_form.body }}
+            {{ message_form.body.errors }}
+            <button type="submit" class="btn btn-primary">Post message</button>
+        </form>
+    {% endif %}
+</section>
+{% endif %}
 {% if can_accept %}
 <form method="post" action="{% url 'tasks:accept_task' task.pk %}">
     {% csrf_token %}

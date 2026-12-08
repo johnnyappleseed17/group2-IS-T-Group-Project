@@ -20,4 +20,5 @@ urlpatterns = [
     path('<int:pk>/detail/', views.TaskDetailView.as_view(), name='task_detail'),
     path("history/", task_history, name="task_history"),
     path("<int:task_id>/remove/", views.remove_self, name="remove_self"),
+    path("<int:task_id>/messages/", views.task_message_create, name="task_message_create"),
 ]

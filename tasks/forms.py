@@ -1,7 +1,7 @@
 from django import forms
 from django.core.validators import RegexValidator
 
-from .models import Category, Task
+from .models import Category, Task, TaskMessage
 
 
 class TaskForm(forms.ModelForm):
@@ -100,3 +100,21 @@ class CategoryForm(forms.ModelForm):
         offered = self.fields["tasks"].queryset
         category.tasks.add(*chosen)
         category.tasks.remove(*offered.exclude(pk__in=[task.pk for task in chosen]))
+
+class TaskMessageForm(forms.ModelForm):
+    class Meta:
+        model = TaskMessage
+        fields = ["body"]
+        widgets = {
+            "body": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 3,
+                "maxlength": 2000,
+            }),
+        }
+
+    def clean_body(self):
+        body = self.cleaned_data["body"].strip()
+        if not body:
+            raise forms.ValidationError("Message cannot be blank.")
+        return body
