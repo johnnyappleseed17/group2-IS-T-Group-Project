@@ -28,7 +28,11 @@ def _require_approved_manager(user):
 
     if profile.role != UserProfile.Role.MANAGER or not profile.is_approved:
         raise PermissionDenied("An approved manager account is required.")
-
+SORT_OPTIONS = {
+    "due_asc": ("Due date, soonest first", ("due_date", "pk")),
+    "due_desc": ("Due date, latest first", ("-due_date", "-pk")),
+    "newest": ("Newest first", ("-created_at", "-pk")),
+}
 def _apply_task_filters(request, tasks):
     query = request.GET.get("q", "").strip()
     category = request.GET.get("category", "").strip()
@@ -43,6 +47,9 @@ def _apply_task_filters(request, tasks):
         has_open = has_any.filter(completed_at__isnull=True)
         finished = Q(completed_at__isnull=False) | (Q(Exists(has_any)) & ~Q(Exists(has_open)))
         tasks = tasks.exclude(finished)
+    sort = request.GET.get("sort", "")
+    if sort in SORT_OPTIONS:
+        tasks = tasks.order_by(*SORT_OPTIONS[sort][1])
     return tasks.distinct()
 
 
@@ -58,6 +65,8 @@ def _filter_context(request, can_hide_finished=False):
         "has_filters": bool(params),
         "hide_finished": request.GET.get("hide_finished") == "1",
         "can_hide_finished": can_hide_finished,
+        "sort_options": [(key, label) for key, (label, _) in SORT_OPTIONS.items()],
+        "selected_sort": request.GET.get("sort", ""),
     }
 
 @login_required
