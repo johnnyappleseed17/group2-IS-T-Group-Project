@@ -7,48 +7,55 @@
   <h1>Available Tasks</h1>
 </div>
 
+<section class="account-card deadline-strip" aria-labelledby="deadlines-heading">
+  <h2 id="deadlines-heading">My next deadlines</h2>
+  {% if my_upcoming %}
+  <ul class="deadline-list">
+    {% for assignment in my_upcoming %}
+    <li>
+      <span class="due-color-dot due-color-{{ assignment.task.due_color }}"
+            role="img"
+            aria-label="Timeline status: {{ assignment.task.due_color }}"
+            title="{{ assignment.task.due_color|capfirst }}"></span>
+      <a href="{% url 'tasks:task_detail' assignment.task.pk %}">{{ assignment.task.title }}</a>
+      {% if assignment.task.is_overdue %}<span class="badge badge-overdue">Overdue</span>{% endif %}
+      <span class="deadline-date">Due {{ assignment.task.due_date|date:"M j" }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="mt-3 mb-0"><a href="{% url 'tasks:my_accepted_tasks' %}">See all my accepted tasks</a></p>
+  {% else %}
+  <p class="text-muted mb-0">You haven't accepted any tasks yet. Pick one below.</p>
+  {% endif %}
+</section>
+
 {% if tasks %}
 <p class="text-muted">Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }} task{{ page_obj.paginator.count|pluralize }}.</p>
-<div class="table-responsive">
-  <table class="table align-middle">
-    <caption>Tasks Available, ordered by due date.</caption>
-    <thead>
-      <tr>
-        <th scope="col">Task</th>
-        <th scope="col">Timeline Status</th>
-        <th scope="col">Description</th>
-        <th scope="col">Due date</th>
-        <th scope="col">Categories</th>
-        <th scope="col">People assigned / needed</th>
-        <th scope="col">Claimed Status</th>
-        <th scope="col">Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for task in tasks %}
-      <tr>
-        <th scope="row"><a href="{% url 'tasks:task_detail' task.pk %}">{{ task.title }}</a> {% if task.is_priority %}<span class="badge text-bg-danger">Priority</span>{% endif %}</th>
-        <td>
-          <span class="due-color-dot due-color-{{ task.due_color }}"
-                role="img"
-                aria-label="Timeline status: {{ task.due_color }}"
-                title="{{ task.due_color|capfirst }}"></span>
-        </td>
-        <td>{{ task.description|linebreaksbr }}</td>
-        <td>{% include "tasks/_due_date.html" %}</td>
-        <td>{% include "tasks/_category_pills.html" with categories=task.categories.all %}</td>
-        <td>{% include "tasks/_progress.html" %}</td>
-        <td>{{ task.status|capfirst }}</td>
-        <td>
-          <form method="post" action="{% url 'tasks:accept_task' task.id %}" class="action-form">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-sm btn-primary">Accept task</button>
-          </form>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<div class="task-grid">
+  {% for task in tasks %}
+  <article class="task-card">
+    <h3>
+      <a href="{% url 'tasks:task_detail' task.pk %}">{{ task.title }}</a>
+      {% if task.is_priority %}<span class="badge text-bg-danger">Priority</span>{% endif %}
+    </h3>
+    <div class="task-meta">
+      <span class="due-color-dot due-color-{{ task.due_color }}"
+            role="img"
+            aria-label="Timeline status: {{ task.due_color }}"
+            title="{{ task.due_color|capfirst }}"></span>
+      Due {% include "tasks/_due_date.html" %}
+    </div>
+    <p class="task-desc">{{ task.description|truncatewords:25 }}</p>
+    <div>{% include "tasks/_category_pills.html" with categories=task.categories.all %}</div>
+    <div class="task-foot">
+      {% include "tasks/_progress.html" %}
+      <form method="post" action="{% url 'tasks:accept_task' task.id %}" class="action-form">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-primary">Accept task</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
 </div>
 {% include "tasks/_page_links.html" %}
 {% else %}
