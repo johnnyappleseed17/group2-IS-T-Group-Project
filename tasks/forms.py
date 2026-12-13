@@ -7,7 +7,7 @@ from .models import Category, Task, TaskMessage
 class TaskForm(forms.ModelForm):
     class Meta:
         model = Task
-        fields = ["title", "description", "due_date", "employees_needed", "is_priority", "categories"]
+        fields = ["title", "description", "due_date", "employees_needed", "is_priority", "categories", "repeats_weekly"]
         widgets = {
             "title": forms.TextInput(attrs={"class": "form-control"}),
             "description": forms.Textarea(attrs={"class": "form-control", "rows": 4}),
@@ -24,6 +24,7 @@ class TaskForm(forms.ModelForm):
             "employees_needed": "Total number of people needed for this task.",
             "categories": "Optional. Click a category to add or remove it.",
             "is_priority": "Priority tasks are shown first in task lists.",
+            "repeats_weekly": "Create the next weekly task once this task is complete.",
         }
 
     def clean_employees_needed(self):

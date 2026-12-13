@@ -13,7 +13,7 @@ from django.views import generic
 from django.utils import timezone
 from .forms import TaskMessageForm
 from .models import TaskMessage
-
+from datetime import timedelta
 
 from .forms import TaskForm
 from .models import Category, Task, TaskAssignment
@@ -288,16 +288,27 @@ class TaskDetailView(LoginRequiredMixin, generic.DetailView):
 @require_POST
 @transaction.atomic
 def mark_done(request, task_id):
+    task = get_object_or_404(
+        Task.objects.select_for_update(),
+        pk=task_id,
+    )
     assignment = get_object_or_404(
         TaskAssignment.objects.select_for_update(),
-        task_id=task_id,
+        task=task,
         assignee=request.user,
     )
 
     if assignment.completed_at is None:
         assignment.completed_at = timezone.now()
         assignment.save(update_fields=["completed_at"])
-        messages.success(request, "Task marked as done.")
+
+        created_next = (
+            task.is_finished and _create_next_weekly_occurrence(task)
+        )
+        if created_next:
+            messages.success(request, "Task marked as done. Next week's task was created.")
+        else:
+            messages.success(request, "Task marked as done.")
     else:
         messages.info(request, "You have already marked this task as done.")
 
@@ -356,3 +367,22 @@ def task_message_create(request, task_id):
             messages.error(request, error)
 
     return redirect("tasks:task_detail", pk=task.pk)
+
+def _create_next_weekly_occurrence(task):
+    if not task.repeats_weekly or task.next_occurrence_id:
+        return False
+
+    next_task = Task.objects.create(
+        title=task.title,
+        description=task.description,
+        due_date=task.due_date + timedelta(days=7),
+        employees_needed=task.employees_needed,
+        is_priority=task.is_priority,
+        created_by=task.created_by,
+        repeats_weekly=True,
+    )
+    next_task.categories.set(task.categories.all())
+
+    task.next_occurrence = next_task
+    task.save(update_fields=["next_occurrence"])
+    return True

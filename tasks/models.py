@@ -65,6 +65,15 @@ class Task(models.Model):
         related_name="tasks_completed",
     )
 
+    repeats_weekly = models.BooleanField(default=False)
+    next_occurrence = models.OneToOneField(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="previous_occurrence",
+    )
+
     class Meta:
         ordering = ["due_date"]
 
