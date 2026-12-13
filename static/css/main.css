@@ -521,3 +521,23 @@ a { color: var(--brand); }
     border-color: var(--brand);
     outline: 2px solid rgba(37, 99, 235, 0.25);
 }
+/* ---------- logged-in account pages ---------- */
+.account-wrap { max-width: 680px; margin: 20px auto; }
+.account-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 20px;
+}
+.account-card h2 { font-size: 1.15rem; margin-bottom: 4px; }
+.account-card .card-hint { color: var(--muted); font-size: 0.95rem; margin-bottom: 14px; }
+.account-card form {
+    background: none; box-shadow: none; border: 0;
+    margin: 0; padding: 0; max-width: none;
+}
+.account-card form p { margin-bottom: 14px; }
+.account-card form label { display: block; font-weight: 600; margin-bottom: 4px; }
+.account-facts { display: grid; grid-template-columns: 110px 1fr; row-gap: 8px; margin: 0; }
+.account-facts dt { color: var(--muted); font-weight: 500; }
+.account-facts dd { margin: 0; }

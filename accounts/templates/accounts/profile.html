@@ -1,28 +1,47 @@
 {% extends "base.html" %}
+
 {% block title %}My Profile{% endblock %}
+
 {% block content %}
-<h1>My Profile</h1>
-<p><strong>Username:</strong> {{ user.username }}</p>
-<p>
-  <strong>Role:</strong> {{ user_profile.get_role_display }}
-  {% if user_profile.has_pending_application %}<span class="badge text-bg-info">Manager request pending</span>{% endif %}
-</p>
-{% if user_profile.role == 'employee' %}
-<p><a href="{% url 'apply_manager' %}">Apply to become a manager</a></p>
-{% endif %}
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit" class="btn btn-primary">Save</button>
-</form>
-<h2>Reset password</h2>
-{% if user.email %}
-<p>A reset link is sent to {{ user.email }}.</p>
-<form method="post" action="{% url 'send_password_reset' %}">
-  {% csrf_token %}
-  <button type="submit" class="btn btn-outline-primary">Email me a reset link</button>
-</form>
-{% else %}
-<p>Save an email address above before requesting a password reset.</p>
-{% endif %}
+<div class="account-wrap">
+  <h1>My profile</h1>
+
+  <section class="account-card">
+    <dl class="account-facts">
+      <dt>Username</dt>
+      <dd>{{ user.username }}</dd>
+      <dt>Role</dt>
+      <dd>
+        {{ user_profile.get_role_display }}
+        {% if user_profile.has_pending_application %}<span class="badge text-bg-info ms-1">Manager request pending</span>{% endif %}
+      </dd>
+    </dl>
+    {% if user_profile.role == 'employee' %}
+      <p class="mt-3 mb-0"><a class="btn btn-outline-primary btn-sm" href="{% url 'apply_manager' %}">Apply to become a manager</a></p>
+    {% endif %}
+  </section>
+
+  <section class="account-card">
+    <h2>Your details</h2>
+    <p class="card-hint">Your name and the email address where deadline reminders and password resets are sent.</p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-primary">Save</button>
+    </form>
+  </section>
+
+  <section class="account-card">
+    <h2>Reset password</h2>
+    {% if user.email %}
+      <p class="card-hint">A reset link is sent to {{ user.email }}.</p>
+      <form method="post" action="{% url 'send_password_reset' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-primary">Email me a reset link</button>
+      </form>
+    {% else %}
+      <p class="card-hint mb-0">Save an email address above before requesting a password reset.</p>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}

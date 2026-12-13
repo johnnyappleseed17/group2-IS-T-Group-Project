@@ -46,9 +46,9 @@
           <li class="nav-item nav-user">
             <span class="nav-username">{{ user.get_username }}</span>
             {% if user.profile.role == 'manager' %}
-              <span class="badge text-bg-warning">Manager</span>
+              <span class="badge text-bg-warning">MANAGER</span>
             {% elif user.profile.role == 'employee' %}
-              <span class="badge text-bg-secondary">Employee</span>
+              <span class="badge text-bg-secondary">EMPLOYEE</span>
             {% endif %}
             {% if user.profile.has_pending_application %}
               <span class="badge text-bg-info">Manager request pending</span>
