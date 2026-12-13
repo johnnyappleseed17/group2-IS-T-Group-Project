@@ -3,108 +3,115 @@
 {% block title %}{{ task.title }}{% endblock %}
 
 {% block content %}
-<h1>
+<div class="page-head">
+  <h1>
     {{ task.title }} Details
     {% if task.is_priority %}<span class="badge text-bg-danger">Priority</span>{% endif %}
-</h1>
+  </h1>
+  {% if is_owner and not task.is_archived %}
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'tasks:task_update' task.pk %}">Edit</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'tasks:task_archive' task.pk %}">Archive</a>
+  </div>
+  {% endif %}
+</div>
+
 {% if task.is_archived %}
-<p class="alert alert-secondary">This task is archived.</p>
-<p><a href="{% url 'tasks:task_history' %}">Back to Task History</a></p>
+<div class="alert alert-secondary" role="status">
+  This task is archived. <a href="{% url 'tasks:task_history' %}">Back to Task History</a>
+</div>
 {% endif %}
 
-<p>{{ task.description|linebreaksbr }}</p>
+<div class="detail-grid">
+  <section class="account-card">
+    <p class="task-description">{{ task.description|linebreaksbr }}</p>
 
-<dl>
-    <dt>Due date</dt>
-    <dd>
+    {% with categories=task.categories.all %}
+      {% if categories %}
+        <h2>Categories</h2>
+        {% include "tasks/_category_pills.html" with categories=categories %}
+      {% else %}
+        <h2>This task has no assigned categories</h2>
+      {% endif %}
+    {% endwith %}
+
+    <h2 class="mt-4">Assigned Employees</h2>
+    <ul class="people-list">
+      {% for assignment in assignments %}
+        <li>{{ assignment.assignee }} accepted this task on {{ assignment.claimed_at|date:"M j, Y" }}</li>
+      {% empty %}
+        <li class="text-muted">No employees accepted this assignment</li>
+      {% endfor %}
+    </ul>
+
+    {% if done_assignments %}
+    <h2 class="mt-4">Done Employees</h2>
+    <ul class="people-list">
+      {% for assignment in done_assignments %}
+        <li>{{ assignment.assignee }} completed this task on {{ assignment.completed_at|date:"M j, Y" }}</li>
+      {% empty %}
+        <li class="text-muted">No employees have marked their portion done yet.</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+
+  <aside class="account-card detail-side">
+    <dl class="account-facts">
+      <dt>Due date</dt>
+      <dd>
         <span class="due-color-dot due-color-{{ task.due_color }}"
               role="img"
               aria-label="Timeline status: {{ task.due_color }}"
               title="{{ task.due_color|capfirst }}"></span>
         <time datetime="{{ task.due_date|date:'Y-m-d' }}">{{ task.due_date|date:"Y-m-d" }}</time>
-    </dd>
-    <dt>People assigned / needed</dt>
-    <dd>{{ task.claimed_count }} / {{ task.employees_needed }}</dd>
-    <dt>Claimed status</dt>
-    <dd>{{ task.status|capfirst }}</dd>
-</dl>
+      </dd>
+      <dt>People assigned / needed</dt>
+      <dd>{{ task.claimed_count }} / {{ task.employees_needed }}</dd>
+      <dt>Claimed status</dt>
+      <dd>{{ task.status|capfirst }}</dd>
+    </dl>
 
-{% with categories=task.categories.all %}
-    {% if categories %}
-        <h2>Categories</h2>
-        <ul>
-            {% for category in categories %}
-                <li>{{ category }}</li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <h2>This task has no assigned categories</h2>
+    {% if can_accept %}
+    <form method="post" action="{% url 'tasks:accept_task' task.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary w-100">Accept task</button>
+    </form>
     {% endif %}
-{% endwith %}
+  </aside>
+</div>
 
-<h2>Assigned Employees</h2>
-<ul>
-    {% for assignment in assignments %}
-        <li>{{ assignment.assignee }} accepted this task on {{ assignment.claimed_at }}</li>
-    {% empty %}
-        <p>No employees accepted this assignment</p>
-    {% endfor %}
-</ul>
-
-{% if done_assignments %}
-<h2>Done Employees</h2>
-<ul>
-    {% for assignment in done_assignments %}
-        <li>{{ assignment.assignee }} completed this task on {{ assignment.completed_at }}</li>
-    {% empty %}
-        <p>No employees have marked their portion done yet.</p>
-    {% endfor %}
-</ul>
-{% endif %}
-
-<p>
-    {% if is_owner and not task.is_archived %}
-        <a href="{% url 'tasks:task_update' task.pk %}">Edit</a>
-        <a href="{% url 'tasks:task_archive' task.pk %}">Archive</a>
-    {% endif %}
-</p>
 {% if can_view_message_board %}
 <section aria-labelledby="task-messages-heading">
-    <h2 id="task-messages-heading">Team messages</h2>
+  <h2 id="task-messages-heading">Team messages</h2>
 
-    <div class="task-message-list" role="region"
-         aria-label="Task messages" tabindex="0">
-        {% for message in task_messages %}
-            <article class="task-message">
-                <p class="task-message-meta">
-                    <strong>{{ message.author.get_username }}</strong>
-                    <time datetime="{{ message.created_at|date:'c' }}">
-                        {{ message.created_at|date:"M j, Y, g:i a" }}
-                    </time>
-                </p>
-                <p>{{ message.body|linebreaksbr }}</p>
-            </article>
-        {% empty %}
-            <p>No messages yet.</p>
-        {% endfor %}
-    </div>
+  <div class="task-message-list" role="region"
+       aria-label="Task messages" tabindex="0">
+    {% for message in task_messages %}
+      <article class="task-message">
+        <p class="task-message-meta">
+          <strong>{{ message.author.get_username }}</strong>
+          <time datetime="{{ message.created_at|date:'c' }}">
+            {{ message.created_at|date:"M j, Y, g:i a" }}
+          </time>
+        </p>
+        <p>{{ message.body|linebreaksbr }}</p>
+      </article>
+    {% empty %}
+      <p>No messages yet.</p>
+    {% endfor %}
+  </div>
 
-    {% if can_post_message %}
-        <form class="message-form" method="post"
-              action="{% url 'tasks:task_message_create' task.pk %}">
-            {% csrf_token %}
-            <label for="{{ message_form.body.id_for_label }}">Leave a message</label>
-            {{ message_form.body }}
-            {{ message_form.body.errors }}
-            <button type="submit" class="btn btn-primary">Post message</button>
-        </form>
-    {% endif %}
+  {% if can_post_message %}
+    <form class="message-form" method="post"
+          action="{% url 'tasks:task_message_create' task.pk %}">
+      {% csrf_token %}
+      <label for="{{ message_form.body.id_for_label }}">Leave a message</label>
+      {{ message_form.body }}
+      {{ message_form.body.errors }}
+      <button type="submit" class="btn btn-primary">Post message</button>
+    </form>
+  {% endif %}
 </section>
-{% endif %}
-{% if can_accept %}
-<form method="post" action="{% url 'tasks:accept_task' task.pk %}">
-    {% csrf_token %}
-    <button type="submit">Accept task</button>
-</form>
 {% endif %}
 {% endblock %}
