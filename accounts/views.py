@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.shortcuts import redirect, render
-from tasks.models import Task
+from tasks.models import Task, TaskAssignment
 from django.core.paginator import Paginator
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -55,10 +55,20 @@ def dashboard(request):
         )
         tasks = [task for task in tasks if not task.is_full and not task.is_finished]
         page_obj = Paginator(tasks, 10).get_page(request.GET.get("page"))
+        my_upcoming = (
+            TaskAssignment.objects.filter(
+                assignee=request.user,
+                completed_at__isnull=True,
+                task__is_archived=False,
+                task__completed_at__isnull=True,
+            )
+            .select_related("task")
+            .order_by("task__due_date")[:3]
+        )
         return render(
             request,
             "accounts/employee_dash.html",
-            {"tasks": page_obj.object_list, "page_obj": page_obj},
+            {"tasks": page_obj.object_list, "page_obj": page_obj, "my_upcoming": my_upcoming},
         )
 
 @login_required
