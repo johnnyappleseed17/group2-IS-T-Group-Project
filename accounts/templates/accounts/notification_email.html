@@ -3,11 +3,16 @@
 {% block title %}Notification email{% endblock %}
 
 {% block content %}
-<h1>Notification email</h1>
-<p>Deadline reminders are sent to the address you enter here.</p>
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save email</button>
-</form>
+<div class="account-wrap">
+  <h1>Notification email</h1>
+
+  <section class="account-card">
+    <p class="card-hint">Deadline reminders are sent to the address you enter here.</p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-primary">Save email</button>
+    </form>
+  </section>
+</div>
 {% endblock %}
