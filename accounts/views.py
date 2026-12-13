@@ -36,7 +36,14 @@ def dashboard(request):
             not task.is_archived and task.is_overdue
             for task in manager_tasks
         )
-
+        needs_attention = [task for task in manager_tasks if task.is_overdue][:5]
+        unclaimed_tasks = [
+            task for task in manager_tasks
+            if task.status == "unclaimed" and not task.is_overdue
+        ][:5]
+        pending_applications = ManagerApplication.objects.filter(
+            status=ManagerApplication.Status.PENDING
+        ).count()
         return render(
             request,
             "accounts/manager_dash.html",
@@ -44,6 +51,9 @@ def dashboard(request):
                 "created_count": created_count,
                 "finished_count": finished_count,
                 "overdue_count": overdue_count,
+                "needs_attention": needs_attention,
+                "unclaimed_tasks": unclaimed_tasks,
+                "pending_applications": pending_applications,
             },
         )
     elif role == 'employee':
