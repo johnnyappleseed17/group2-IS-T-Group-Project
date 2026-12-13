@@ -3,8 +3,10 @@
 {% block title %}Categories{% endblock %}
 
 {% block content %}
-<h1>Categories</h1>
-<p><a class="btn btn-primary" href="{% url 'tasks:category_create' %}">Create category</a></p>
+<div class="page-head">
+  <h1>Categories</h1>
+  <a class="btn btn-primary" href="{% url 'tasks:category_create' %}">Create category</a>
+</div>
 {% if categories %}
 <div class="table-responsive">
 <table class="table table-striped align-middle">
@@ -33,6 +35,6 @@
 </table>
 </div>
 {% else %}
-<p>There are no categories yet.</p>
+<div class="alert alert-secondary" role="status">There are no categories yet.</div>
 {% endif %}
 {% endblock %}

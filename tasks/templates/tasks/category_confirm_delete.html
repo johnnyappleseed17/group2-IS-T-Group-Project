@@ -12,7 +12,7 @@
         Tasks using this category: {{ task_count }}. The label will be removed from them, but the tasks themselves are kept.
     </div>
     {% endif %}
-    <button type="submit">Delete category</button>
-    <a href="{% url 'tasks:category_list' %}">Cancel</a>
+    <button type="submit" class="btn btn-danger">Delete category</button>
+    <a class="btn btn-link" href="{% url 'tasks:category_list' %}">Cancel</a>
 </form>
 {% endblock %}
