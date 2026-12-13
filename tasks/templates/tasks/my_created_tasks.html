@@ -11,6 +11,7 @@
 
 {% include "tasks/_filter_bar.html" %}
 
+<div data-live="tasks">
 {% if tasks %}
 <p class="text-muted">Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }} task{{ page_obj.paginator.count|pluralize }}.</p>
 <div class="table-responsive">
@@ -61,4 +62,5 @@
   <div class="alert alert-secondary" role="status">You have no unarchived tasks.</div>
   {% endif %}
 {% endif %}
+</div>
 {% endblock %}

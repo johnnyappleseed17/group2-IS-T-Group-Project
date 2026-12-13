@@ -7,7 +7,7 @@
   <h1>Available Tasks</h1>
 </div>
 
-<section class="account-card deadline-strip" aria-labelledby="deadlines-heading">
+<section class="account-card deadline-strip" aria-labelledby="deadlines-heading" data-live="deadlines">
   <h2 id="deadlines-heading">My next deadlines</h2>
   {% if my_upcoming %}
   <ul class="deadline-list">
@@ -29,6 +29,7 @@
   {% endif %}
 </section>
 
+<div data-live="available-tasks">
 {% if tasks %}
 <p class="text-muted">Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }} task{{ page_obj.paginator.count|pluralize }}.</p>
 <div class="task-grid">
@@ -61,6 +62,7 @@
 {% else %}
 <div class="alert alert-secondary" role="status">There are no tasks available right now. Check back soon.</div>
 {% endif %}
+</div>
 
 <h2 class="h4 mt-4">My Tasks Calendar</h2>
 {% include "accounts/_task_calendar.html" %}
