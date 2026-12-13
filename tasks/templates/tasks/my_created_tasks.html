@@ -3,57 +3,62 @@
 {% block title %}My Created Tasks{% endblock %}
 
 {% block content %}
-        <h1>My Created Tasks</h1>
-        <p><a class="btn btn-primary" href="{% url 'tasks:task_create' %}">Create task</a></p>
-        <p><a href="{% url 'tasks:task_history' %}">View archived tasks in Task History</a></p>
-        {% include "tasks/_filter_bar.html" %}
-        {% if tasks %}
-        <p>Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }} task{{ page_obj.paginator.count|pluralize }}.</p>
-        <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <caption>Unarchived tasks you created, ordered by priority and due date.</caption>
-            <thead>
-                <tr>
-                    <th scope="col">Task</th>
-                    <th scope="col">Timeline Status</th>
-                    <th scope="col">Description</th>
-                    <th scope="col">Due date</th>
-                    <th scope="col">Categories</th>
-                    <th scope="col">People assigned / needed</th>
-                    <th scope="col">Claimed Status</th>
-                    <th scope="col">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                               {% for task in tasks %}
-                <tr>
-                    <th scope="row"><a href="{% url 'tasks:task_detail' task.pk %}">{{ task.title }}</a> {% if task.is_priority %}<span class="badge text-bg-danger">Priority</span>{% endif %}</th>
-                      <td>
-                          <span class="due-color-dot due-color-{{ task.due_color }}"
-                              role="img"
-                              aria-label="Timeline status: {{ task.due_color }}"
-                              title="{{ task.due_color|capfirst }}"></span>
-                      </td>
-                    <td>{{ task.description|linebreaksbr }}</td>
-                    <td>{% include "tasks/_due_date.html" %}</td>
-                    <td>{% include "tasks/_category_pills.html" with categories=task.categories.all %}</td>
-                    <td>{% include "tasks/_progress.html" %}</td>
-                    <td>{{ task.status|capfirst }}</td>
-                    <td>
-                        <a href="{% url 'tasks:task_update' task.pk %}">Edit</a>
-                        <a href="{% url 'tasks:task_archive' task.pk %}">Archive</a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        </div>
-        {% include "tasks/_page_links.html" %}
-        {% else %}
-        {% if has_filters %}
-        <p>No tasks match your filters. <a href="?">Clear the filters</a>.</p>
-        {% else %}
-        <p>You have no unarchived tasks.</p>
-        {% endif %}
-        {% endif %}
+<div class="page-head">
+  <h1>My Created Tasks</h1>
+  <a class="btn btn-primary" href="{% url 'tasks:task_create' %}">Create task</a>
+</div>
+<p><a href="{% url 'tasks:task_history' %}">View archived tasks in Task History</a></p>
+
+{% include "tasks/_filter_bar.html" %}
+
+{% if tasks %}
+<p class="text-muted">Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }} task{{ page_obj.paginator.count|pluralize }}.</p>
+<div class="table-responsive">
+  <table class="table align-middle">
+    <caption>Unarchived tasks you created, ordered by priority and due date.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Task</th>
+        <th scope="col">Timeline Status</th>
+        <th scope="col">Description</th>
+        <th scope="col">Due date</th>
+        <th scope="col">Categories</th>
+        <th scope="col">People assigned / needed</th>
+        <th scope="col">Claimed Status</th>
+        <th scope="col">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for task in tasks %}
+      <tr>
+        <th scope="row"><a href="{% url 'tasks:task_detail' task.pk %}">{{ task.title }}</a> {% if task.is_priority %}<span class="badge text-bg-danger">Priority</span>{% endif %}</th>
+        <td>
+          <span class="due-color-dot due-color-{{ task.due_color }}"
+                role="img"
+                aria-label="Timeline status: {{ task.due_color }}"
+                title="{{ task.due_color|capfirst }}"></span>
+        </td>
+        <td>{{ task.description|linebreaksbr }}</td>
+        <td>{% include "tasks/_due_date.html" %}</td>
+        <td>{% include "tasks/_category_pills.html" with categories=task.categories.all %}</td>
+        <td>{% include "tasks/_progress.html" %}</td>
+        <td>{{ task.status|capfirst }}</td>
+        <td class="text-nowrap">
+          <a href="{% url 'tasks:task_update' task.pk %}">Edit</a>
+          &middot;
+          <a href="{% url 'tasks:task_archive' task.pk %}">Archive</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "tasks/_page_links.html" %}
+{% else %}
+  {% if has_filters %}
+  <div class="alert alert-secondary" role="status">No tasks match your filters. <a href="?">Clear the filters</a>.</div>
+  {% else %}
+  <div class="alert alert-secondary" role="status">You have no unarchived tasks.</div>
+  {% endif %}
+{% endif %}
 {% endblock %}
