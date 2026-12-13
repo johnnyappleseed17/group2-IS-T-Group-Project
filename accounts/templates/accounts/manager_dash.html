@@ -3,15 +3,21 @@
 {% block title %}Manager Dashboard{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-  <h1 class="mb-3">Manager Dashboard</h1>
-<div>
-    <div class="row g-3 mb-4">
+<div class="page-head">
+  <h1>Manager Dashboard</h1>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary" href="{% url 'tasks:task_create' %}">Create task</a>
+    <a class="btn btn-outline-secondary" href="{% url 'tasks:category_list' %}">Categories</a>
+    <a class="btn btn-outline-secondary" href="{% url 'pending_managers' %}">Manager approvals{% if pending_applications %} <span class="badge text-bg-danger">{{ pending_applications }}</span>{% endif %}</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
   <div class="col-md-6">
     <div class="card h-100">
       <div class="card-body text-center">
         <h2 class="h5 card-title">Completed tasks</h2>
-        <p class="display-1 mb-0">{{ finished_count }} / {{ created_count }}</p>
+        <p class="display-5 mb-0">{{ finished_count }} / {{ created_count }}</p>
       </div>
     </div>
   </div>
@@ -19,19 +25,53 @@
     <div class="card h-100">
       <div class="card-body text-center">
         <h2 class="h5 card-title">Overdue tasks</h2>
-        <p class="display-1 mb-0">{{ overdue_count }} / {{ created_count }}</p>
+        <p class="display-5 mb-0">{{ overdue_count }} / {{ created_count }}</p>
       </div>
     </div>
   </div>
 </div>
-</div>
-  <p>
-    <a class="btn btn-primary" href="{% url 'tasks:task_create' %}">Create task</a>
-    <a class="btn btn-outline-secondary" href="{% url 'tasks:category_list' %}">Categories</a>
-    <a class="btn btn-outline-secondary" href="{% url 'pending_managers' %}">Manager approvals</a>
-  </p>
 
-  <h2 class="h4">My Tasks Calendar</h2>
-  {% include "accounts/_task_calendar.html" %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <section class="account-card h-100" aria-labelledby="attention-heading">
+      <h2 id="attention-heading">Needs attention</h2>
+      <p class="card-hint">Tasks past their due date that are not finished.</p>
+      {% if needs_attention %}
+      <ul class="deadline-list">
+        {% for task in needs_attention %}
+        <li>
+          <span class="due-color-dot due-color-{{ task.due_color }}" role="img" aria-label="Timeline status: {{ task.due_color }}"></span>
+          <a href="{% url 'tasks:task_detail' task.pk %}">{{ task.title }}</a>
+          <span class="deadline-date">Due {{ task.due_date|date:"M j" }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-muted mb-0">Nothing is overdue. Nice work.</p>
+      {% endif %}
+    </section>
+  </div>
+  <div class="col-lg-6">
+    <section class="account-card h-100" aria-labelledby="unclaimed-heading">
+      <h2 id="unclaimed-heading">Waiting for someone to accept</h2>
+      <p class="card-hint">Tasks that no employee has accepted yet.</p>
+      {% if unclaimed_tasks %}
+      <ul class="deadline-list">
+        {% for task in unclaimed_tasks %}
+        <li>
+          <span class="due-color-dot due-color-{{ task.due_color }}" role="img" aria-label="Timeline status: {{ task.due_color }}"></span>
+          <a href="{% url 'tasks:task_detail' task.pk %}">{{ task.title }}</a>
+          <span class="deadline-date">Due {{ task.due_date|date:"M j" }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-muted mb-0">Every task has someone on it.</p>
+      {% endif %}
+    </section>
+  </div>
 </div>
+
+<h2 class="h4">My Tasks Calendar</h2>
+{% include "accounts/_task_calendar.html" %}
 {% endblock %}
