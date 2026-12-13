@@ -31,7 +31,7 @@
                 <td>{{ task.due_date|date:"Y-m-d" }}</td>
                 <td>{{ task.archived_at|date:"Y-m-d H:i" }}</td>
                 <td>
-                    <form method="post" action="{% url 'tasks:task_restore' task.pk %}">
+                    <form method="post" action="{% url 'tasks:task_restore' task.pk %}" class="action-form">
                         {% csrf_token %}
                         <button class="btn btn-secondary" type="submit">Restore task</button>
                     </form>

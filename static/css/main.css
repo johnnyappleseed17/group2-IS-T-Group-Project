@@ -589,3 +589,29 @@ nav[aria-label="History pages"] {
 
 /* task create / edit form is wider than the sign-in cards */
 .page form.task-form { max-width: 640px; }
+/* ---------- task detail ---------- */
+.detail-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+    align-items: start;
+}
+@media (max-width: 800px) {
+    .detail-grid { grid-template-columns: 1fr; }
+}
+.detail-grid .account-card { margin-bottom: 0; }
+.detail-side .account-facts { grid-template-columns: 1fr; row-gap: 2px; }
+.detail-side .account-facts dd { margin-bottom: 12px; }
+.task-description { font-size: 1.05rem; }
+.detail-grid + section { margin-top: 24px; }
+.people-list { padding-left: 0; list-style: none; margin: 0; }
+.people-list li { padding: 6px 0; border-bottom: 1px solid var(--border); }
+.people-list li:last-child { border-bottom: none; }
+
+nav[aria-label="Archive pages"] {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin: 18px 0;
+}
