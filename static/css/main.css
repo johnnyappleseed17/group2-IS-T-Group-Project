@@ -615,3 +615,12 @@ nav[aria-label="Archive pages"] {
     gap: 16px;
     margin: 18px 0;
 }
+/* ---------- small forms inside table cells ---------- */
+.page .table form {
+    background: none;
+    box-shadow: none;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    max-width: none;
+}
