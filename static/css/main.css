@@ -98,8 +98,8 @@ a { color: var(--brand); }
 }
 
 .page form input[type="submit"],
-.page form button {
-    background-color: #0d6efd;
+.page form button:not(.btn) {
+    background-color: var(--brand);
     color: white;
     border: none;
     padding: 8px 20px;
@@ -506,4 +506,18 @@ a { color: var(--brand); }
     padding: 0;
     background: transparent;
     box-shadow: none;
+}
+/* ---------- sign in and account form pages ---------- */
+.auth-wrap { max-width: 440px; margin: 40px auto; }
+.auth-wrap h1 { text-align: center; }
+.auth-wrap form { margin: 0 0 16px; max-width: none; border: 1px solid var(--border); }
+.auth-wrap form p { margin-bottom: 14px; }
+.auth-wrap form label { display: block; font-weight: 600; margin-bottom: 4px; }
+.auth-wrap form .btn { width: 100%; margin-top: 6px; }
+.auth-links { text-align: center; color: var(--muted); font-size: 0.95rem; }
+.auth-links a { font-weight: 600; }
+
+.page form input:focus {
+    border-color: var(--brand);
+    outline: 2px solid rgba(37, 99, 235, 0.25);
 }
