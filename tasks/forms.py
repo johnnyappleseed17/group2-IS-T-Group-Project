@@ -4,6 +4,26 @@ from django.core.validators import RegexValidator
 from .models import Category, Task, TaskMessage
 
 
+class TimeReportFilterForm(forms.Form):
+    employee = forms.ChoiceField(required=False, widget=forms.Select(attrs={"class": "form-select"}))
+    task = forms.ChoiceField(required=False, widget=forms.Select(attrs={"class": "form-select"}))
+
+    def __init__(self, *args, assignments, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Both lists come from the manager's assignments, even when a filter is on.
+        employees = assignments.values_list("assignee_id", "assignee__username")
+        tasks = assignments.values_list("task_id", "task__title", "task__due_date")
+
+        self.fields["employee"].choices = [("", "All employees")] + list(
+            employees.order_by("assignee__username").distinct()
+        )
+        # Weekly tasks can have the same title but different due dates.
+        self.fields["task"].choices = [("", "All tasks")] + [
+            (pk, f"{title} (due {due_date}, #{pk})")
+            for pk, title, due_date in tasks.order_by("task__title", "-task__due_date", "task_id").distinct()
+        ]
+
+
 class TaskForm(forms.ModelForm):
     class Meta:
         model = Task
