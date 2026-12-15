@@ -3,11 +3,13 @@ from django.urls import path
 from . import category_views, views
 from .history_views import task_history
 from .report_views import time_report
+from .bulk_views import task_bulk_archive
 
 app_name = "tasks"
 
 urlpatterns = [
     path("mine/", views.my_created_tasks, name="my_created_tasks"),
+    path("archive-selected/", task_bulk_archive, name="task_bulk_archive"),
     path("create/", views.task_create, name="task_create"),
     path("<int:task_id>/edit/", views.task_update, name="task_update"),
     path("<int:task_id>/archive/", views.task_archive, name="task_archive"),

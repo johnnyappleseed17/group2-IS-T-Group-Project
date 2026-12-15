@@ -1,0 +1,21 @@
+/* ---------- priority tasks: star in the badge and a red edge ---------- */
+.page :is(th, h1, h3, .task-checklist label) > .badge.text-bg-danger::before {
+    content: "\2605  ";
+}
+.page .table tr:has(> th > .badge.text-bg-danger) > :first-child,
+.task-card:has(h3 > .badge.text-bg-danger) {
+    border-left: 5px solid #dc3545;
+}
+
+/* ---------- archive several tasks at once ---------- */
+.page form.bulk-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    max-width: none;
+    margin: 0 0 12px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+}
