@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Count
+from django.db.models.functions import Lower
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
 
@@ -26,7 +27,7 @@ def _form_context(form, category):
 @require_safe
 def category_list(request):
     _require_approved_manager(request.user)
-    categories = Category.objects.annotate(task_count=Count("tasks"))
+    categories = Category.objects.annotate(task_count=Count("tasks")).order_by(Lower("name"))
     return render(request, "tasks/category_list.html", {"categories": categories})
 
 

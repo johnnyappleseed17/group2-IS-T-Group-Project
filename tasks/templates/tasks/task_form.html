@@ -18,7 +18,7 @@
             {% with category=checkbox.data.value.instance %}
             <label class="chip" for="{{ checkbox.id_for_label }}">
                 {{ checkbox.tag }}
-                <span class="chip-face" style="--chip-color: {{ category.color|default:'#6c757d' }}; --chip-text: {{ category.text_color|default:'#ffffff' }};">{{ category.name }}</span>
+                <span class="chip-face" style="--chip-color: {{ category.color|default:'#6c757d' }}; --chip-text: {{ category.text_color|default:'#ffffff' }};">{{ category.name }} <span class="chip-count" title="Tasks using it">{{ category.task_count }}</span></span>
             </label>
             {% endwith %}
             {% endfor %}

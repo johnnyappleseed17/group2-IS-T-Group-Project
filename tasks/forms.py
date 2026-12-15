@@ -1,5 +1,7 @@
 from django import forms
 from django.core.validators import RegexValidator
+from django.db.models import Count
+from django.db.models.functions import Lower
 
 from .models import Category, Task, TaskMessage
 
@@ -42,10 +44,17 @@ class TaskForm(forms.ModelForm):
         }
         help_texts = {
             "employees_needed": "Total number of people needed for this task.",
-            "categories": "Optional. Click a category to add or remove it.",
+            "categories": "Optional. Click a category to add or remove it. The most-used ones are first.",
             "is_priority": "Priority tasks are shown first in task lists.",
             "repeats_weekly": "Create the next weekly task once this task is complete.",
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Most-used categories come first. Ties are alphabetical.
+        self.fields["categories"].queryset = Category.objects.annotate(
+            task_count=Count("tasks")
+        ).order_by("-task_count", Lower("name"))
 
     def clean_employees_needed(self):
         employees_needed = self.cleaned_data["employees_needed"]
@@ -121,6 +130,7 @@ class CategoryForm(forms.ModelForm):
         offered = self.fields["tasks"].queryset
         category.tasks.add(*chosen)
         category.tasks.remove(*offered.exclude(pk__in=[task.pk for task in chosen]))
+
 
 class TaskMessageForm(forms.ModelForm):
     class Meta:

@@ -705,3 +705,6 @@ nav[aria-label="Archive pages"] {
         font-size: 0.9rem;
     }
 }
+
+/* how many tasks use a category (task form chips) */
+.chip-count { font-size: 0.8rem; opacity: 0.75; }
