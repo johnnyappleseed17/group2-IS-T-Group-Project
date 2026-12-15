@@ -16,6 +16,7 @@ from .forms import ProfileForm, ManagerApplicationForm, ReminderSettingsForm
 from .forms import NotificationEmailForm
 from .models import ManagerApplication, UserProfile
 from django.utils import timezone
+from datetime import timedelta
 
 @login_required
 def dashboard(request):
@@ -36,6 +37,14 @@ def dashboard(request):
             not task.is_archived and task.is_overdue
             for task in manager_tasks
         )
+        open_count = created_count - finished_count
+        # Weeks run Sunday to Saturday, the same as the calendar on this page.
+        today = timezone.localdate()
+        week_end = today + timedelta(days=(5 - today.weekday()) % 7)
+        due_this_week_count = sum(
+            not task.is_finished and today <= task.due_date <= week_end
+            for task in manager_tasks
+        )
         needs_attention = [task for task in manager_tasks if task.is_overdue][:5]
         unclaimed_tasks = [
             task for task in manager_tasks
@@ -49,6 +58,9 @@ def dashboard(request):
             "accounts/manager_dash.html",
             {
                 "created_count": created_count,
+                "open_count": open_count,
+                "due_this_week_count": due_this_week_count,
+                "week_end": week_end,
                 "finished_count": finished_count,
                 "overdue_count": overdue_count,
                 "needs_attention": needs_attention,
