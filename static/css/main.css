@@ -708,3 +708,10 @@ nav[aria-label="Archive pages"] {
 
 /* how many tasks use a category (task form chips) */
 .chip-count { font-size: 0.8rem; opacity: 0.75; }
+
+/* show passwords checkbox (sign up) */
+.auth-wrap form .show-password { margin-bottom: 14px; }
+.auth-wrap form .show-password label { font-weight: 400; margin: 0; }
+
+/* sign in and sign up errors stand out from the gray help text */
+.auth-wrap form ul.errorlist { color: #b02a37; font-weight: 600; list-style: none; padding-left: 0; }
