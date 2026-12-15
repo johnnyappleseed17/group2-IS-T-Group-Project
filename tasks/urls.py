@@ -1,7 +1,7 @@
 from django.urls import path
 
 from . import category_views, views
-from .history_views import task_history
+from .history_views import task_history, task_history_csv
 from .report_views import time_report
 
 app_name = "tasks"
@@ -21,6 +21,7 @@ urlpatterns = [
     path("categories/<int:category_id>/delete/", category_views.category_delete, name="category_delete"),
     path('<int:pk>/detail/', views.TaskDetailView.as_view(), name='task_detail'),
     path("history/", task_history, name="task_history"),
+    path("history/download/", task_history_csv, name="task_history_csv"),
     path("time-report/", time_report, name="time_report"),
     path("<int:task_id>/remove/", views.remove_self, name="remove_self"),
     path("<int:task_id>/messages/", views.task_message_create, name="task_message_create"),

@@ -3,9 +3,13 @@
 {% block title %}My Task History{% endblock %}
 
 {% block content %}
-<h1>My Task History</h1>
+<div class="page-head">
+  <h1>My Task History</h1>
+  {% if tasks %}<a class="btn btn-outline-secondary" href="{% url 'tasks:task_history_csv' %}">Download CSV</a>{% endif %}
+</div>
 <p>Archived tasks are saved here. Restore a task to put it back in Created Tasks.</p>
 <p><a href="{% url 'tasks:my_created_tasks' %}">Back to Created Tasks</a></p>
+{% include "tasks/_history_summary.html" %}
 
 {% if tasks %}
 <p>Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }} archived task{{ page_obj.paginator.count|pluralize }}.</p>
