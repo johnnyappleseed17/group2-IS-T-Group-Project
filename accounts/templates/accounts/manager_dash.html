@@ -14,19 +14,39 @@
 </div>
 
 <div class="row g-3 mb-4" data-live="stats">
-  <div class="col-md-6">
+  <div class="col-sm-6 col-lg-3">
     <div class="card h-100">
       <div class="card-body text-center">
-        <h2 class="h5 card-title">Completed tasks</h2>
-        <p class="display-5 mb-0">{{ finished_count }} / {{ created_count }}</p>
+        <h2 class="h5 card-title">Open tasks</h2>
+        <p class="display-5 mb-0">{{ open_count }} / {{ created_count }}</p>
+        <p class="text-muted small mb-0">Not finished yet</p>
       </div>
     </div>
   </div>
-  <div class="col-md-6">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <h2 class="h5 card-title">Due this week</h2>
+        <p class="display-5 mb-0">{{ due_this_week_count }} / {{ created_count }}</p>
+        <p class="text-muted small mb-0">Open, due by {{ week_end|date:"D, M j" }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
     <div class="card h-100">
       <div class="card-body text-center">
         <h2 class="h5 card-title">Overdue tasks</h2>
         <p class="display-5 mb-0">{{ overdue_count }} / {{ created_count }}</p>
+        <p class="text-muted small mb-0">Past the due date</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <h2 class="h5 card-title">Completed tasks</h2>
+        <p class="display-5 mb-0">{{ finished_count }} / {{ created_count }}</p>
+        <p class="text-muted small mb-0">All finished</p>
       </div>
     </div>
   </div>
