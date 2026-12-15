@@ -21,6 +21,8 @@
           var incoming = fresh.querySelector('[data-live="' + current.dataset.live + '"]');
           if (!incoming) return;
           if (current.contains(document.activeElement)) return;
+          // Don't lose the tasks someone is selecting.
+          if (current.querySelector('input[type="checkbox"]:checked')) return;
           if (normalize(current.innerHTML) !== normalize(incoming.innerHTML)) {
             current.innerHTML = incoming.innerHTML;
           }

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}My Created Tasks{% endblock %}
 
@@ -14,11 +15,18 @@
 <div data-live="tasks">
 {% if tasks %}
 <p class="text-muted">Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }} task{{ page_obj.paginator.count|pluralize }}.</p>
+<form method="post" id="bulk-archive" class="bulk-bar"
+      action="{% url 'tasks:task_bulk_archive' %}{% if filter_query %}?{{ filter_query }}{% endif %}">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-sm btn-outline-secondary">Archive selected</button>
+  <span class="text-muted small">Tasks that someone has accepted can't be archived.</span>
+</form>
 <div class="table-responsive">
   <table class="table align-middle">
     <caption>Unarchived tasks you created, ordered by priority and due date.</caption>
     <thead>
       <tr>
+        <th scope="col"><input type="checkbox" class="form-check-input" id="select-all-tasks" aria-label="Select all tasks on this page" autocomplete="off"></th>
         <th scope="col">Task</th>
         <th scope="col">Timeline Status</th>
         <th scope="col">Description</th>
@@ -32,6 +40,7 @@
     <tbody>
       {% for task in tasks %}
       <tr>
+        <td><input type="checkbox" class="form-check-input" form="bulk-archive" name="tasks" value="{{ task.pk }}" aria-label="Select {{ task.title }}" autocomplete="off"{% if task.claimed_count %} disabled title="Someone accepted this task, so it can't be archived."{% endif %}></td>
         <th scope="row"><a href="{% url 'tasks:task_detail' task.pk %}">{{ task.title }}</a> {% if task.is_priority %}<span class="badge text-bg-danger">Priority</span>{% endif %}</th>
         <td>
           <span class="due-color-dot due-color-{{ task.due_color }}"
@@ -63,4 +72,5 @@
   {% endif %}
 {% endif %}
 </div>
+<script src="{% static 'js/bulk-archive.js' %}"></script>
 {% endblock %}
